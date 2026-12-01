@@ -10,3 +10,9 @@ ATENCAO: o QR aponta para o URL atual do teu Web Service. Se mudares de dominio,
 O link /votar pode tecnicamente ser aberto num computador; o QR e o ecrã separam a experiencia, mas nao sao autenticacao nem bloqueio rigoroso por dispositivo.
 O bloqueio de votos duplicados e basico, dependente de um identificador local do browser.
 Os votos continuam num ficheiro do servidor, que pode perder dados apos reinicio/redeploy num Render sem disco persistente. Antes do evento real, configura armazenamento persistente.
+
+CONTADORES EM DIRETO
+- O ecrã principal mostra "Entraram pelo QR" e "Já votaram", atualizados de 3 em 3 segundos.
+- "Entraram" significa browsers distintos que abriram /votar, identificados por cookie. Não confirma que tenham usado fisicamente a câmara para ler o QR.
+- A mesma pessoa em outro browser/dispositivo ou após limpar cookies pode contar de novo.
+- Os dados de entradas ficam em data/joins.json, com as mesmas limitações de persistência do ficheiro de votos.
