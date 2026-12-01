@@ -1,4 +1,12 @@
-VERSAO CORRIGIDA PARA BROWSERS COM localStorage BLOQUEADO
-Substitui todos os ficheiros no GitHub por estes e faz Commit.
-O Render Web Service fara novo deploy automaticamente.
-A alteracao principal impede que o bloqueio de localStorage pare a execucao do JavaScript; assim as 6 opcoes aparecem mesmo quando o browser bloqueia localStorage.
+VOTACAO COM QR CODE - WEB SERVICE
+
+1. Copia os ficheiros e pastas deste ZIP para a raiz do repositorio GitHub. Mantem a estrutura public/.
+2. Faz Commit. O Web Service do Render devera atualizar automaticamente.
+3. No computador/projetor abre https://votacao-atividades-new.onrender.com/ (mostra apenas as 6 opcoes e o QR).
+4. Cada participante le o QR e abre https://votacao-atividades-new.onrender.com/votar no telemovel para selecionar 3 opcoes e enviar.
+5. Ranking: https://votacao-atividades-new.onrender.com/resultados
+
+ATENCAO: o QR aponta para o URL atual do teu Web Service. Se mudares de dominio, gera um novo QR.
+O link /votar pode tecnicamente ser aberto num computador; o QR e o ecrã separam a experiencia, mas nao sao autenticacao nem bloqueio rigoroso por dispositivo.
+O bloqueio de votos duplicados e basico, dependente de um identificador local do browser.
+Os votos continuam num ficheiro do servidor, que pode perder dados apos reinicio/redeploy num Render sem disco persistente. Antes do evento real, configura armazenamento persistente.
