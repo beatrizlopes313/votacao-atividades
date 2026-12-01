@@ -1,0 +1,9 @@
+const choices=[['🧩','The Press Challenge'],['👥',"Atividade de equipa (KPI's)"],['🎨','Visita Nova Pintura'],['🏭','Visita Body'],['💡','ID1'],['🖨️','Centro de impressão 3D']];
+const options=document.querySelector('#options'), form=document.querySelector('#voteForm'), count=document.querySelector('#count'), submit=document.querySelector('#submit'), thanks=document.querySelector('#thanks');
+let selected=[];
+choices.forEach(([icon,name],i)=>{const l=document.createElement('label');l.className='option';l.innerHTML=`<input type="checkbox" value="${i}"><span class="icon">${icon}</span><span>${name}</span>`; options.appendChild(l); const c=l.querySelector('input');c.addEventListener('change',()=>{if(c.checked){if(selected.length>=3){c.checked=false;return}selected.push(i)}else selected=selected.filter(x=>x!==i);update()})});
+function update(){document.querySelectorAll('.option').forEach((l,i)=>l.classList.toggle('selected',selected.includes(i)));count.textContent=`${selected.length} de 3 opções selecionadas`;submit.disabled=selected.length!==3}
+function getVotes(){return JSON.parse(localStorage.getItem('voteCounts')||'[0,0,0,0,0,0]')}
+function render(){const v=getVotes(), max=Math.max(1,...v);document.querySelector('#resultBars').innerHTML=choices.map((x,i)=>`<div class="barrow"><span>${x[1]}</span><div class="bar"><div class="fill" style="width:${v[i]/max*100}%"></div></div><b>${v[i]}</b></div>`).join('')}
+form.addEventListener('submit',e=>{e.preventDefault();if(selected.length!==3)return;if(localStorage.getItem('hasVoted')){alert('Já foi registado um voto neste dispositivo.');return}const v=getVotes();selected.forEach(i=>v[i]++);localStorage.setItem('voteCounts',JSON.stringify(v));localStorage.setItem('hasVoted','1');form.classList.add('hidden');thanks.classList.remove('hidden');render()});
+document.querySelector('#reset').onclick=()=>{localStorage.removeItem('hasVoted');location.reload()};render();
