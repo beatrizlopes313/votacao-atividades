@@ -1,43 +1,10 @@
-document.addEventListener('DOMContentLoaded', () => {
-  const choices = [
-    ['🧩','The Press Challenge'], ['👥',"Atividade de equipa (KPI's)"],
-    ['🎨','Visita Nova Pintura'], ['🏭','Visita Body'], ['💡','ID1'], ['🖨️','Centro de impressão 3D']
-  ];
-  const options = document.getElementById('options');
-  const form = document.getElementById('voteForm');
-  const count = document.getElementById('count');
-  const submit = document.getElementById('submit');
-  const thanks = document.getElementById('thanks');
-  let selected = [];
-
-  choices.forEach(([icon,name],i) => {
-    const label = document.createElement('label');
-    label.className = 'option';
-    const input = document.createElement('input');
-    input.type = 'checkbox'; input.value = String(i);
-    const ico = document.createElement('span'); ico.className='icon'; ico.textContent=icon;
-    const txt = document.createElement('span'); txt.textContent=name;
-    label.append(input,ico,txt); options.appendChild(label);
-    input.addEventListener('change', () => {
-      if (input.checked) {
-        if (selected.length >= 3) { input.checked = false; return; }
-        selected.push(i);
-      } else selected = selected.filter(x => x !== i);
-      document.querySelectorAll('.option').forEach((el,j)=>el.classList.toggle('selected',selected.includes(j)));
-      count.textContent = `${selected.length} de 3 opções selecionadas`;
-      submit.disabled = selected.length !== 3;
-    });
-  });
-
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
-    if (selected.length !== 3) return;
-    const testVotes = JSON.parse(localStorage.getItem('voteTestSubmissions') || '[]');
-    testVotes.push({choices:[...selected], timestamp:new Date().toISOString()});
-    localStorage.setItem('voteTestSubmissions', JSON.stringify(testVotes));
-    form.classList.add('hidden');
-    thanks.classList.remove('hidden');
-  });
-
-  document.getElementById('testAgain').addEventListener('click', () => location.reload());
+document.addEventListener('DOMContentLoaded', async () => {
+  const choices=[['🧩','The Press Challenge'],['👥',"Atividade de equipa (KPI's)"],['🎨','Visita Nova Pintura'],['🏭','Visita Body'],['💡','ID1'],['🖨️','Centro de impressão 3D']];
+  const cfg=window.VOTE_CONFIG||{}; const configured=cfg.supabaseUrl&&!cfg.supabaseUrl.includes('COLOCA_AQUI')&&cfg.supabaseKey&&!cfg.supabaseKey.includes('COLOCA_AQUI');
+  const db=configured?window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseKey):null;
+  const options=document.getElementById('options'),form=document.getElementById('voteForm'),count=document.getElementById('count'),submit=document.getElementById('submit'),status=document.getElementById('status'),thanks=document.getElementById('thanks'); let selected=[];
+  if(!configured) document.getElementById('setupWarning').classList.remove('hidden');
+  choices.forEach(([icon,name],i)=>{const label=document.createElement('label');label.className='option';const input=document.createElement('input');input.type='checkbox';input.value=i;const ico=document.createElement('span');ico.className='icon';ico.textContent=icon;const txt=document.createElement('span');txt.textContent=name;label.append(input,ico,txt);options.appendChild(label);input.addEventListener('change',()=>{if(input.checked){if(selected.length>=3){input.checked=false;return}selected.push(i)}else selected=selected.filter(x=>x!==i);document.querySelectorAll('.option').forEach((el,j)=>el.classList.toggle('selected',selected.includes(j)));count.textContent=`${selected.length} de 3 opções selecionadas`;submit.disabled=selected.length!==3;});});
+  if(localStorage.getItem('activityVoteSubmitted')==='1'){form.classList.add('hidden');thanks.classList.remove('hidden');}
+  form.addEventListener('submit',async e=>{e.preventDefault();if(selected.length!==3||submit.disabled)return;if(!db){status.textContent='Falta configurar a base de dados no ficheiro config.js.';return}submit.disabled=true;submit.textContent='A enviar…';const selectedNames=selected.map(i=>choices[i][1]);const {error}=await db.from('votes').insert({choices:selectedNames});if(error){console.error(error);status.textContent='Não foi possível registar o voto. Tenta novamente.';submit.disabled=false;submit.textContent='Enviar voto';return}localStorage.setItem('activityVoteSubmitted','1');form.classList.add('hidden');thanks.classList.remove('hidden');});
 });
