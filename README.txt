@@ -16,3 +16,10 @@ CONTADORES EM DIRETO
 - "Entraram" significa browsers distintos que abriram /votar, identificados por cookie. Não confirma que tenham usado fisicamente a câmara para ler o QR.
 - A mesma pessoa em outro browser/dispositivo ou após limpar cookies pode contar de novo.
 - Os dados de entradas ficam em data/joins.json, com as mesmas limitações de persistência do ficheiro de votos.
+
+NOVA RONDA / RESET
+- Em /resultados, abre Administração e introduz ADMIN_KEY configurada como variável de ambiente no Render.
+- Carrega em Reiniciar votação. Apaga votos e entradas e cria um novo ID de ronda.
+- Telemóveis com a página aberta detetam a nova ronda em até 5 segundos; ao reabrir o QR, aparece o formulário vazio.
+- O identificador local do telemóvel mantém-se para impedir votos duplicados na mesma ronda; o servidor esquece os votos anteriores no reset.
+- Atenção: o armazenamento local do Render continua efémero sem disco persistente.
