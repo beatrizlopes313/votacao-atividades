@@ -1,9 +1,43 @@
-const choices=[['🧩','The Press Challenge'],['👥',"Atividade de equipa (KPI's)"],['🎨','Visita Nova Pintura'],['🏭','Visita Body'],['💡','ID1'],['🖨️','Centro de impressão 3D']];
-const options=document.querySelector('#options'), form=document.querySelector('#voteForm'), count=document.querySelector('#count'), submit=document.querySelector('#submit'), thanks=document.querySelector('#thanks');
-let selected=[];
-choices.forEach(([icon,name],i)=>{const l=document.createElement('label');l.className='option';l.innerHTML=`<input type="checkbox" value="${i}"><span class="icon">${icon}</span><span>${name}</span>`; options.appendChild(l); const c=l.querySelector('input');c.addEventListener('change',()=>{if(c.checked){if(selected.length>=3){c.checked=false;return}selected.push(i)}else selected=selected.filter(x=>x!==i);update()})});
-function update(){document.querySelectorAll('.option').forEach((l,i)=>l.classList.toggle('selected',selected.includes(i)));count.textContent=`${selected.length} de 3 opções selecionadas`;submit.disabled=selected.length!==3}
-function getVotes(){return JSON.parse(localStorage.getItem('voteCounts')||'[0,0,0,0,0,0]')}
-function render(){const v=getVotes(), max=Math.max(1,...v);document.querySelector('#resultBars').innerHTML=choices.map((x,i)=>`<div class="barrow"><span>${x[1]}</span><div class="bar"><div class="fill" style="width:${v[i]/max*100}%"></div></div><b>${v[i]}</b></div>`).join('')}
-form.addEventListener('submit',e=>{e.preventDefault();if(selected.length!==3)return;if(localStorage.getItem('hasVoted')){alert('Já foi registado um voto neste dispositivo.');return}const v=getVotes();selected.forEach(i=>v[i]++);localStorage.setItem('voteCounts',JSON.stringify(v));localStorage.setItem('hasVoted','1');form.classList.add('hidden');thanks.classList.remove('hidden');render()});
-document.querySelector('#reset').onclick=()=>{localStorage.removeItem('hasVoted');location.reload()};render();
+document.addEventListener('DOMContentLoaded', () => {
+  const choices = [
+    ['🧩','The Press Challenge'], ['👥',"Atividade de equipa (KPI's)"],
+    ['🎨','Visita Nova Pintura'], ['🏭','Visita Body'], ['💡','ID1'], ['🖨️','Centro de impressão 3D']
+  ];
+  const options = document.getElementById('options');
+  const form = document.getElementById('voteForm');
+  const count = document.getElementById('count');
+  const submit = document.getElementById('submit');
+  const thanks = document.getElementById('thanks');
+  let selected = [];
+
+  choices.forEach(([icon,name],i) => {
+    const label = document.createElement('label');
+    label.className = 'option';
+    const input = document.createElement('input');
+    input.type = 'checkbox'; input.value = String(i);
+    const ico = document.createElement('span'); ico.className='icon'; ico.textContent=icon;
+    const txt = document.createElement('span'); txt.textContent=name;
+    label.append(input,ico,txt); options.appendChild(label);
+    input.addEventListener('change', () => {
+      if (input.checked) {
+        if (selected.length >= 3) { input.checked = false; return; }
+        selected.push(i);
+      } else selected = selected.filter(x => x !== i);
+      document.querySelectorAll('.option').forEach((el,j)=>el.classList.toggle('selected',selected.includes(j)));
+      count.textContent = `${selected.length} de 3 opções selecionadas`;
+      submit.disabled = selected.length !== 3;
+    });
+  });
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (selected.length !== 3) return;
+    const testVotes = JSON.parse(localStorage.getItem('voteTestSubmissions') || '[]');
+    testVotes.push({choices:[...selected], timestamp:new Date().toISOString()});
+    localStorage.setItem('voteTestSubmissions', JSON.stringify(testVotes));
+    form.classList.add('hidden');
+    thanks.classList.remove('hidden');
+  });
+
+  document.getElementById('testAgain').addEventListener('click', () => location.reload());
+});
