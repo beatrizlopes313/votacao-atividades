@@ -18,3 +18,10 @@ ATENÇÃO
 - O Render gratuito usa disco efémero. Reinícios/redeploys podem apagar os dados. Para o evento real, configura disco persistente ou armazenamento externo e DATA_DIR.
 - Um browser com cookies bloqueados pode não manter identidade e impedir a conclusão do processo. Não é um sistema de autenticação forte.
 - A nuvem não tem moderação de conteúdo: os participantes podem inserir palavras inadequadas. Recomenda-se acompanhamento durante o evento.
+
+NOVO FLUXO
+/ mostra QR Code e botão para painel.
+/painel.html mostra ranking e nuvem atualizados a cada 3 segundos.
+Botões Guardar imagem PNG e Exportar dados CSV disponíveis no painel.
+/votar continua a votação por telemóvel.
+/resultados continua a administração e reset.
